@@ -1,3 +1,4 @@
+const demoMode=new URLSearchParams(window.location.search).get('demo')==='1';
 const $=id=>document.getElementById(id);let me=null,assignedSite=null,managedSites=[];let busy=false;let testLocationBypass=false;let refreshing=null;let lastRefreshAt=0;
 let refreshAfterPunch=false;
 const signInErrors=new Set(['ACCESS_LOGIN_REQUIRED','ACCESS_TOKEN_NOT_FORWARDED','ACCESS_TOKEN_INVALID_OR_EXPIRED','SIGN_IN_REQUIRED']);
@@ -47,6 +48,10 @@ function setStatusAlert(key,title,message,type='warning'){
  }
 }
 async function api(path,options={}){
+ if(demoMode){
+  if(!window.irmClockDemo)throw Error('DEMO_SIGN_IN_REQUIRED');
+  return window.irmClockDemo.request(path,options);
+ }
  // Access may redirect an expired API session to a cross-origin login page. Open
  // login as a document navigation so it can set cookies in this browser session.
  const res=await fetch('/api'+path,{...options,cache:'no-store',credentials:'same-origin',redirect:'manual',headers:{'content-type':'application/json','x-requested-with':'XMLHttpRequest',...options.headers}});
@@ -171,11 +176,11 @@ const punchIntents=new Map();
 const punchKey=(employeeId,siteId,type)=>'irm-clock-punch:'+JSON.stringify([employeeId,siteId,type]);
 function rememberPunch(key,id){
  if(id)punchIntents.set(key,id);else punchIntents.delete(key);
- try{if(id)sessionStorage.setItem(key,id);else sessionStorage.removeItem(key)}catch{}
+ if(!demoMode)try{if(id)sessionStorage.setItem(key,id);else sessionStorage.removeItem(key)}catch{}
 }
 function knownPunchRequestId(key){
  let id=punchIntents.get(key);
- try{id||=sessionStorage.getItem(key)}catch{}
+ if(!demoMode)try{id||=sessionStorage.getItem(key)}catch{}
  return id;
 }
 function punchRequestId(key){
@@ -654,7 +659,8 @@ $('settings-toggle').addEventListener('click',()=>showScreen(currentScreen==='se
 $('settings-refresh').addEventListener('click',()=>refreshAccount());
 $('access-sign-out').addEventListener('click',()=>{
  showAccountError(Error('SIGN_IN_REQUIRED'));
- window.location.assign('/cdn-cgi/access/logout');
+ if(demoMode){window.irmClockDemo?.close();window.location.assign('./?demo=1')}
+ else window.location.assign('/cdn-cgi/access/logout');
 });
 document.querySelectorAll('[data-screen]').forEach(button=>button.addEventListener('click',()=>showScreen(button.dataset.screen)));
 
@@ -758,7 +764,7 @@ let offlineSync=null;
 let offlineModule;
 let offlineShellRefreshed=false;
 const offlineTools=()=>offlineModule??=import('./offline-vault.js');
-const offlineSupported='indexedDB' in window&&'serviceWorker' in navigator&&Boolean(crypto.subtle);
+const offlineSupported=!demoMode&&'indexedDB' in window&&'serviceWorker' in navigator&&Boolean(crypto.subtle);
 function positionOfflineRequests(){
  if(!offlineSupported)return;
  const details=$('offline-requests'),shell=$('offline-shell');

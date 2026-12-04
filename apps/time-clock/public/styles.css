@@ -206,3 +206,8 @@ button:not(.settings-toggle):not(.nav-item):has(>.material-symbols-rounded){disp
 .account-actions{display:flex;flex-wrap:wrap;justify-content:center;gap:10px;margin-top:20px}
 .account-actions button{flex:1 1 150px;min-width:0}
 .account-status[aria-busy="true"] .account-symbol{opacity:.55}
+
+.demo-banner{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;background:#fff4da;color:#694507;padding:12px 14px;border:1px solid #e3ca88;border-radius:12px;margin-bottom:16px;font-size:12px}
+.demo-banner span{font-size:11px}.demo-banner button{min-height:36px;padding:7px 10px;font-size:12px}
+.account-status form{text-align:left}.account-status #demo-error{color:#991b1b}
+footer a{color:#0d7573;font-weight:750}

@@ -22,6 +22,11 @@ export default {async fetch(request,env){
   if(origin!==url.origin)return error('SAME_ORIGIN_REQUIRED',403);
  }
  if(!path.startsWith('/api/'))return env.ASSETS?env.ASSETS.fetch(request):error('ASSETS_NOT_CONFIGURED',503);
+ // Public configuration only: no identity, account lookup, session or database access.
+ if(path==='/api/demo/config'&&request.method==='GET'){
+  const enabled=env.APP_ENV==='preview'&&env.ADP_MODE==='simulated'&&env.CLOCK_TESTING_ENABLED==='true';
+  return enabled?response({enabled:true,fictional:true}):error('NOT_FOUND',404);
+ }
  if(!env.DB)return error('DATABASE_NOT_CONFIGURED',503);
  const access=await verifyAccess(request,env);
  if(access.error)return error(access.error,access.status);

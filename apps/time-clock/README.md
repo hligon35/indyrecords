@@ -93,3 +93,11 @@ After recreating the Cloudflare Access application, update `ACCESS_AUDIENCE` in 
 ## Cloudflare Git build settings
 
 Use `main` with root directory `apps/time-clock`, an empty build command, and deploy command `npx wrangler deploy --config wrangler.toml`. This app serves static files directly and has no `build` script. Its committed `package-lock.json` supports Cloudflare’s automatic `npm ci` dependency installation; keep it in sync with this directory’s `package.json` using `npm install` from this directory. Repository CI checks this standalone install and its Worker dry run. The Worker imports shared policy files from `../../packages/time-clock`; keep the complete repository checkout available to the build.
+
+## Owner sample workspace
+
+After passing the existing Cloudflare Access policy, select **Owner demo** in the footer or open `/?demo=1` on the same Time Clock hostname. Enter username `demo` and password `test123`. The iOS WebView can open the same link.
+
+This is a public presentation credential for fictional sample data, not an employee account or a replacement for Cloudflare authentication. Add the owner's approved email to the existing Access Allow policy before sharing. The demo entry requires the deployment to report `APP_ENV=preview`, `ADP_MODE=simulated` and `CLOCK_TESTING_ENABLED=true`. No D1 migration or employee provisioning is needed for this presentation.
+
+The sample workspace reuses the Clock, Timecard, Request and Settings UI. Its in-memory adapter never calls employee/payroll APIs: sample punches, corrections/review, schedules, roster staging, worksite edits and email preference toggles affect that tab only. Assignment, classification and pay changes are explicitly view-only. No emails or payroll submissions are sent. All data resets on reload/exit; offline storage is disabled in demo mode. The fixed credentials are visible in source and must never be reused for a real account. The normal authenticated API continues enforcing Access verification and employee provisioning.

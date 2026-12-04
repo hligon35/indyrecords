@@ -1,5 +1,5 @@
-const CACHE='irm-time-clock-shell-v1';
-const FILES=['/','/app.js','/styles.css','/offline-vault.js','/manifest.webmanifest'];
+const CACHE='irm-time-clock-shell-v2';
+const FILES=['/','/app.js','/clock-entry.js','/styles.css','/offline-vault.js','/manifest.webmanifest'];
 
 async function refreshShell() {
  const cache=await caches.open(CACHE);
