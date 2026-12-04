@@ -89,3 +89,7 @@ Before EAS build/OTA, install iOS app dependencies, verify SDK-compatible versio
 ## Access application recovery
 
 After recreating the Cloudflare Access application, update `ACCESS_AUDIENCE` in this app’s `wrangler.toml` to the new application AUD tag and deploy the Time Clock Worker. Retest sign-in with a fresh browser session. The December 4, 2026 configuration update reconnects the recreated application; employee provisioning remains separate.
+
+## Cloudflare Git build settings
+
+Use `main` with root directory `apps/time-clock`, an empty build command, and deploy command `npx wrangler deploy --config wrangler.toml`. This app serves static files directly and has no `build` script. Its committed `package-lock.json` supports Cloudflare’s automatic `npm ci` dependency installation; keep it in sync with this directory’s `package.json` using `npm install` from this directory. Repository CI checks this standalone install and its Worker dry run. The Worker imports shared policy files from `../../packages/time-clock`; keep the complete repository checkout available to the build.
