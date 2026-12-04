@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#10253c"><title>IRM Time Clock</title><link rel="manifest" href="./manifest.webmanifest"><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:FILL@0..1&display=swap" rel="stylesheet"><link rel="stylesheet" href="./styles.css"></head>
 <body><main class="shell">
-<header class="app-header"><button id="notifications-toggle" type="button" class="notifications-toggle" aria-label="Alerts" aria-expanded="false" aria-controls="notifications-panel"><span class="material-symbols-rounded" aria-hidden="true">notifications</span></button><h1 id="screen-title">Clock</h1><button id="settings-toggle" class="settings-toggle" type="button" aria-label="Open settings" aria-controls="settings-screen" aria-expanded="false"><span class="material-symbols-rounded" aria-hidden="true">settings</span></button></header>
+<header class="app-header" hidden><button id="notifications-toggle" type="button" class="notifications-toggle" aria-label="Alerts" aria-expanded="false" aria-controls="notifications-panel"><span class="material-symbols-rounded" aria-hidden="true">notifications</span></button><h1 id="screen-title">Clock</h1><button id="settings-toggle" class="settings-toggle" type="button" aria-label="Open settings" aria-controls="settings-screen" aria-expanded="false"><span class="material-symbols-rounded" aria-hidden="true">settings</span></button></header>
 <aside id="notifications-panel" class="notifications-panel" hidden aria-labelledby="alerts-title">
   <div class="heading"><h2 id="alerts-title">Alerts</h2><button id="notifications-refresh" type="button" class="icon-button" aria-label="Refresh alerts" hidden><span class="material-symbols-rounded" aria-hidden="true">refresh</span></button></div>
   <div id="notifications-list" class="history"></div>
@@ -19,7 +19,21 @@
   </div>
  </section>
 </div>
-<section id="account-status" class="account-status card" aria-labelledby="account-heading" aria-busy="true">
+<section id="sample-login" class="account-status card" aria-labelledby="sample-login-heading">
+ <span class="material-symbols-rounded account-symbol" aria-hidden="true">schedule</span>
+ <p class="eyebrow">Indiana Records Managers</p>
+ <h2 id="sample-login-heading">Sign in to Time Clock</h2>
+ <p class="hint">Test workspace · sample data only</p>
+ <form id="demo-login">
+  <label for="demo-user">Username</label><input id="demo-user" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" required>
+  <label for="demo-password">Password</label><input id="demo-password" name="password" type="password" autocomplete="current-password" required>
+  <p id="demo-error" class="hint" role="alert"></p>
+  <p id="login-loading" class="hint" role="status">Preparing test sign-in…</p>
+  <div class="account-actions"><button id="demo-submit" class="primary" type="submit" disabled>Sign in</button><button id="login-retry" type="button" hidden>Retry loading</button></div>
+ </form>
+ <noscript><p>JavaScript is required to sign in. Enable it and reload this page.</p></noscript>
+</section>
+<section id="account-status" hidden class="account-status card" aria-labelledby="account-heading" aria-busy="true">
  <span class="material-symbols-rounded account-symbol" aria-hidden="true">lock</span>
  <p class="eyebrow">IRM Time Clock</p>
  <h2 id="account-heading">Connecting to your account</h2>
@@ -134,4 +148,4 @@
     </form>
   </details>
 </div>
-<footer>Indiana Records Managers · Time Clock</footer></main><script type="module" src="./clock-entry.js"></script></body></html>
+<footer>Indiana Records Managers · Time Clock</footer></main><script type="module" src="./clock-entry.js?v=login-startup-2"></script></body></html>

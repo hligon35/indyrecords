@@ -61,7 +61,7 @@ test('demo login checks preview availability and clears invalid and accepted pas
  assert.equal(get('demo-password').value,'');assert.match(get('demo-error').textContent,/demo username/);
  get('demo-password').value='test123';get('demo-login').dispatchEvent(new dom.window.Event('submit',{cancelable:true}));
  const s=await promise;assert.equal((await s.request('/me')).name,'Demo Owner');
- assert.equal(get('demo-login'),null);assert.match(dom.window.document.querySelector('.demo-banner').textContent,/Sample records/);
+ assert.equal(get('sample-login').hidden,true);assert.match(dom.window.document.querySelector('.demo-banner').textContent,/Sample records/);
  dom.window.dispatchEvent(new dom.window.Event('pagehide'));await assert.rejects(s.request('/me'),/DEMO_SIGN_IN_REQUIRED/);
  await assert.rejects(openDemo({fetch:async()=>Response.json({enabled:false})}),/DEMO_UNAVAILABLE/);
 });

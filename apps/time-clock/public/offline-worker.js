@@ -1,5 +1,5 @@
-const CACHE='irm-time-clock-shell-v2';
-const FILES=['/','/app.js','/clock-entry.js','/styles.css','/offline-vault.js','/manifest.webmanifest'];
+const CACHE='irm-time-clock-shell-v3';
+const FILES=['/','/app.js','/clock-entry.js?v=login-startup-2','/styles.css','/offline-vault.js','/manifest.webmanifest'];
 
 async function refreshShell() {
  const cache=await caches.open(CACHE);
@@ -26,12 +26,13 @@ self.addEventListener('activate',event=>{
 
 self.addEventListener('fetch',event=>{
  const request=event.request,url=new URL(request.url);
- if(request.method!=='GET'||url.origin!==self.location.origin||!FILES.includes(url.pathname))return;
+ const assetKey=FILES.find(path=>path===url.pathname+url.search||path===url.pathname);
+ if(request.method!=='GET'||url.origin!==self.location.origin||!assetKey)return;
  event.respondWith((async()=>{
   try { return await fetch(request); }
   catch {
    const cache=await caches.open(CACHE);
-   return await cache.match(url.pathname) || Response.error();
+   return await cache.match(assetKey) || Response.error();
   }
  })());
 });

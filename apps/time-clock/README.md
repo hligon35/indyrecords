@@ -105,3 +105,7 @@ The shared preview login is a presentation credential for fictional data and is 
 In Cloudflare Zero Trust, disable/remove the Access application protecting this preview hostname (and check for any Worker-level Access policy) so visitors reach the username/password form directly. This dashboard action cannot be performed by a code deployment. No D1 migration or employee account is needed. Real deployment requires a separately implemented authentication system and review before clearing the fake-data-only flag or entering employee records.
 
 The sample workspace supports Clock, Timecard, Request and Settings with sample punches, corrections/review, schedules, roster staging, worksite edits and email preferences. Assignment, classification and pay changes are view-only. No emails or payroll submissions are sent.
+
+### Login startup recovery
+
+The username/password form is rendered directly in HTML. Configuration and module loading have a 10-second deadline; a stalled request or module shows an explicit retry action instead of leaving Connecting indefinitely. Login waits for valid preview configuration before enabling the submit button, and no failure falls back to employee API access. The versioned entry script and updated offline cache prevent reuse of the old startup entry after a refreshed page. Startup tests cover stalled headers, response bodies, modules and the complete form-to-sample-workspace flow. A fresh live browser session was also verified with the sample credentials during troubleshooting; a device-specific hang was not reproduced there.

@@ -213,3 +213,6 @@ button:not(.settings-toggle):not(.nav-item):has(>.material-symbols-rounded){disp
 footer a{color:#0d7573;font-weight:750}
 
 .app-header[hidden]{display:none!important}
+
+#sample-login[hidden],#login-retry[hidden],#login-loading[hidden]{display:none!important}
+#sample-login #demo-error{color:#991b1b}
