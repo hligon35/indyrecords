@@ -25,8 +25,11 @@ export default {async fetch(request,env){
  // Public configuration only: no identity, account lookup, session or database access.
  if(path==='/api/demo/config'&&request.method==='GET'){
   const enabled=env.APP_ENV==='preview'&&env.ADP_MODE==='simulated'&&env.CLOCK_TESTING_ENABLED==='true';
+  if(env.CLOCK_FAKE_DATA_ONLY==='true'&&!enabled)return error('TEST_CONFIGURATION_REQUIRED',503);
   return enabled?response({enabled:true,fictional:true}):error('NOT_FOUND',404);
  }
+ // Public fake-data testing must never reach employee records or payroll APIs.
+ if(env.CLOCK_FAKE_DATA_ONLY==='true')return error('FAKE_DATA_ONLY_PREVIEW',403);
  if(!env.DB)return error('DATABASE_NOT_CONFIGURED',503);
  const access=await verifyAccess(request,env);
  if(access.error)return error(access.error,access.status);
@@ -113,4 +116,4 @@ export default {async fetch(request,env){
  return response({created:result.meta?.changes===1});
  }
  return error('NOT_FOUND',404);
- },scheduled(controller,env,context){context.waitUntil(runAttendanceJobs(env,controller.scheduledTime));}};
+ },scheduled(controller,env,context){if(env.CLOCK_FAKE_DATA_ONLY==='true')return;context.waitUntil(runAttendanceJobs(env,controller.scheduledTime));}};

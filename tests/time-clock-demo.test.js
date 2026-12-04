@@ -89,3 +89,27 @@ test('demo query without a local session fails closed instead of falling back to
  app.runInContext(dom.getInternalVMContext());await setImmediate();
  assert.equal(network,0);assert.equal(dom.window.document.getElementById('app').hidden,true);
 });
+
+test('fake-data-only mode blocks all employee APIs and scheduled side effects even with invalid preview flags',async()=>{
+ const env={CLOCK_FAKE_DATA_ONLY:'true',APP_ENV:'preview',ADP_MODE:'simulated',CLOCK_TESTING_ENABLED:'true',DB:new Proxy({},{get(){throw Error('Employee database must not be touched')}})};
+ for(const path of ['/api/me','/api/sites','/api/attendance/events','/api/attendance/admin/employees']){
+  const response=await worker.fetch(new Request('https://clock.example.test'+path),env);
+  assert.equal(response.status,403);assert.equal((await response.json()).error,'FAKE_DATA_ONLY_PREVIEW');
+ }
+ await worker.scheduled({scheduledTime:Date.now()},env,{waitUntil(){throw Error('No scheduled jobs may run')}});
+ const response=await worker.fetch(new Request('https://clock.example.test/api/demo/config'),{...env,ADP_MODE:'gateway'});
+ assert.equal(response.status,503);assert.equal((await response.json()).error,'TEST_CONFIGURATION_REQUIRED');
+});
+
+test('default username login needs no email or Cloudflare session and opens sample UI without a query string',async t=>{
+ const dom=new JSDOM(html,{url:'https://clock.example.test/',runScripts:'outside-only',pretendToBeVisual:true});t.after(()=>dom.window.close());
+ const window=dom.window;window.scrollTo=()=>{};const get=id=>window.document.getElementById(id);
+ const pending=openDemo({document:window.document,window,fetch:async()=>Response.json({enabled:true})});await setImmediate();
+ assert.equal(get('demo-user').getAttribute('name'),'username');assert.equal(window.document.querySelector('input[type="email"]')?.closest('#demo-login'),null);
+ assert.equal(window.document.querySelector('header').hidden,true);
+ get('demo-user').value='demo';get('demo-password').value='test123';get('demo-login').dispatchEvent(new window.Event('submit',{cancelable:true}));
+ window.irmClockDemo=await pending;
+ window.fetch=()=>{throw Error('No real API calls after test login')};
+ app.runInContext(dom.getInternalVMContext());await setImmediate();
+ assert.equal(get('app').hidden,false);assert.equal(get('admin').hidden,false);assert.equal(window.document.querySelector('header').hidden,false);
+});

@@ -1,4 +1,4 @@
-const demoMode=new URLSearchParams(window.location.search).get('demo')==='1';
+const demoMode=Boolean(window.irmClockDemo)||new URLSearchParams(window.location.search).get('demo')==='1';
 const $=id=>document.getElementById(id);let me=null,assignedSite=null,managedSites=[];let busy=false;let testLocationBypass=false;let refreshing=null;let lastRefreshAt=0;
 let refreshAfterPunch=false;
 const signInErrors=new Set(['ACCESS_LOGIN_REQUIRED','ACCESS_TOKEN_NOT_FORWARDED','ACCESS_TOKEN_INVALID_OR_EXPIRED','SIGN_IN_REQUIRED']);
@@ -659,7 +659,7 @@ $('settings-toggle').addEventListener('click',()=>showScreen(currentScreen==='se
 $('settings-refresh').addEventListener('click',()=>refreshAccount());
 $('access-sign-out').addEventListener('click',()=>{
  showAccountError(Error('SIGN_IN_REQUIRED'));
- if(demoMode){window.irmClockDemo?.close();window.location.assign('./?demo=1')}
+ if(demoMode){window.irmClockDemo?.close();window.location.assign('./')}
  else window.location.assign('/cdn-cgi/access/logout');
 });
 document.querySelectorAll('[data-screen]').forEach(button=>button.addEventListener('click',()=>showScreen(button.dataset.screen)));

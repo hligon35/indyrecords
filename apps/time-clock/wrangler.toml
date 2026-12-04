@@ -7,7 +7,7 @@ preview_urls = true
 keep_vars = true
 
 # Dedicated D1 database created by the project owner.
-# Protect the entire app + API with a Cloudflare Access application.
+# D1 is unused while CLOCK_FAKE_DATA_ONLY is true; employee APIs and jobs are blocked.
 [[d1_databases]]
 binding = "DB"
 database_name = "irm_employees"
@@ -19,6 +19,7 @@ ADP_MODE = "simulated"
 APP_ENV = "preview"
 EMAIL_ENABLED = "false"
 CLOCK_TESTING_ENABLED = "true"
+CLOCK_FAKE_DATA_ONLY = "true"
 PREVIEW_DISABLE_GEOFENCE = "true"
 ACCESS_ISSUER = "https://getsparqd-server.cloudflareaccess.com"
 ACCESS_AUDIENCE = "68834fc17e6ddf4e31d411274b60e193af9259434312ab1eaecaaad2cdd88223"

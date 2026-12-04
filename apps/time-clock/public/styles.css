@@ -211,3 +211,5 @@ button:not(.settings-toggle):not(.nav-item):has(>.material-symbols-rounded){disp
 .demo-banner span{font-size:11px}.demo-banner button{min-height:36px;padding:7px 10px;font-size:12px}
 .account-status form{text-align:left}.account-status #demo-error{color:#991b1b}
 footer a{color:#0d7573;font-weight:750}
+
+.app-header[hidden]{display:none!important}

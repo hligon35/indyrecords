@@ -1,4 +1,6 @@
 # IRM Time Clock
+
+**Active deployment: fake-data testing.** The default page now asks for **username** and **password**: `demo` / `test123`. No email is requested. `CLOCK_FAKE_DATA_ONLY=true` blocks employee/payroll API access and scheduled jobs; all UI data and edits stay in memory. Disable the existing Cloudflare Access application covering this preview hostname in the dashboard after deploying this mode. No Cloudflare login is needed by the app itself. The earlier Access setup below describes the inactive real-record integration, not this sample login. Do not add real data to this test workspace.
 Independent, Access-protected employee PWA and Cloudflare Worker API. Shares the geofence policy in `packages/time-clock/policy.js` with the future IRM RMS module.
 
 ## Current capabilities
@@ -94,10 +96,12 @@ After recreating the Cloudflare Access application, update `ACCESS_AUDIENCE` in 
 
 Use `main` with root directory `apps/time-clock`, an empty build command, and deploy command `npx wrangler deploy --config wrangler.toml`. This app serves static files directly and has no `build` script. Its committed `package-lock.json` supports Cloudflare’s automatic `npm ci` dependency installation; keep it in sync with this directory’s `package.json` using `npm install` from this directory. Repository CI checks this standalone install and its Worker dry run. The Worker imports shared policy files from `../../packages/time-clock`; keep the complete repository checkout available to the build.
 
-## Owner sample workspace
+## Fake-data test login
 
-After passing the existing Cloudflare Access policy, select **Owner demo** in the footer or open `/?demo=1` on the same Time Clock hostname. Enter username `demo` and password `test123`. The iOS WebView can open the same link.
+Open the normal Time Clock URL in web or iOS. Enter username `demo` and password `test123`. No query string or separate demo link is needed. Sign out returns to the same login screen; sample changes reset on reload/exit.
 
-This is a public presentation credential for fictional sample data, not an employee account or a replacement for Cloudflare authentication. Add the owner's approved email to the existing Access Allow policy before sharing. The demo entry requires the deployment to report `APP_ENV=preview`, `ADP_MODE=simulated` and `CLOCK_TESTING_ENABLED=true`. No D1 migration or employee provisioning is needed for this presentation.
+The shared preview login is a presentation credential for fictional data and is visible in source. It is not a server-side identity or permission to access employee records. `APP_ENV=preview`, `ADP_MODE=simulated`, and `CLOCK_TESTING_ENABLED=true` enable the sample adapter. With `CLOCK_FAKE_DATA_ONLY=true`, all other API paths reject requests before database or Access verification, and scheduled attendance/email/payroll jobs are skipped. Invalid preview settings fail closed. Offline storage is disabled for sample sessions.
 
-The sample workspace reuses the Clock, Timecard, Request and Settings UI. Its in-memory adapter never calls employee/payroll APIs: sample punches, corrections/review, schedules, roster staging, worksite edits and email preference toggles affect that tab only. Assignment, classification and pay changes are explicitly view-only. No emails or payroll submissions are sent. All data resets on reload/exit; offline storage is disabled in demo mode. The fixed credentials are visible in source and must never be reused for a real account. The normal authenticated API continues enforcing Access verification and employee provisioning.
+In Cloudflare Zero Trust, disable/remove the Access application protecting this preview hostname (and check for any Worker-level Access policy) so visitors reach the username/password form directly. This dashboard action cannot be performed by a code deployment. No D1 migration or employee account is needed. Real deployment requires a separately implemented authentication system and review before clearing the fake-data-only flag or entering employee records.
+
+The sample workspace supports Clock, Timecard, Request and Settings with sample punches, corrections/review, schedules, roster staging, worksite edits and email preferences. Assignment, classification and pay changes are view-only. No emails or payroll submissions are sent.
