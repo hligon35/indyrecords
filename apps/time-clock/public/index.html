@@ -19,7 +19,15 @@
   </div>
  </section>
 </div>
-<button id="sign-in" type="button" hidden>Open sign-in</button><button id="retry-account" type="button" hidden>Retry connection</button><span id="connection" hidden></span>
+<section id="account-status" class="account-status card" aria-labelledby="account-heading" aria-busy="true">
+ <span class="material-symbols-rounded account-symbol" aria-hidden="true">lock</span>
+ <p class="eyebrow">IRM Time Clock</p>
+ <h2 id="account-heading">Connecting to your account</h2>
+ <p id="account-message">Checking your secure sign-in. This may take a moment.</p>
+ <p id="account-code" class="account-code" hidden></p>
+ <div class="account-actions"><button id="sign-in" type="button" class="primary" hidden>Open sign-in</button><button id="retry-account" type="button" hidden>Retry connection</button></div>
+ <span id="connection" hidden></span>
+</section>
 <section id="app" hidden>
 <section id="clock-screen" class="screen" aria-labelledby="screen-title"><div class="greeting"><p class="eyebrow" id="greeting-time">Good afternoon,</p><h2 id="greeting-name">User!</h2><span id="employee-name" hidden></span><span id="mode" hidden></span></div>
 <div class="card clock-card"><div class="worksite-label"><span class="hint">Assigned worksite</span><strong id="site">No worksite assigned</strong></div><div class="clock" id="clock"></div><div class="buttons"><button data-attendance="IN" class="primary"><span class="material-symbols-rounded" aria-hidden="true">login</span><span>Clock In</span></button><button data-attendance="OUT" class="primary danger"><span class="material-symbols-rounded" aria-hidden="true">logout</span><span>Clock Out</span></button><button data-attendance="LUNCH_START"><span class="material-symbols-rounded" aria-hidden="true">restaurant</span><span>Start Lunch</span></button><button data-attendance="LUNCH_END"><span class="material-symbols-rounded" aria-hidden="true">restaurant_menu</span><span>End Lunch</span></button><button data-attendance="PAID_BREAK_START"><span class="material-symbols-rounded" aria-hidden="true">coffee</span><span>Start Paid Break</span></button><button data-attendance="PAID_BREAK_END"><span class="material-symbols-rounded" aria-hidden="true">free_breakfast</span><span>End Paid Break</span></button></div></div>

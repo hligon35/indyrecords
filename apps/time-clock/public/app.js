@@ -241,6 +241,8 @@ function showAccountError(error){
  const unprovisioned=code==='ACCOUNT_NOT_PROVISIONED';
  me=null;
  $('app').hidden=true;
+ $('settings-toggle').hidden=true;
+ $('account-status').hidden=false;
  $('notifications-refresh').hidden=true;
  closeNotifications();
  $('admin').hidden=true;
@@ -252,7 +254,7 @@ function showAccountError(error){
  $('connection').textContent=signIn?'Sign in required':unprovisioned?'Account inactive':'Connection unavailable';
  const message={
   ACCESS_LOGIN_REQUIRED:'Your Cloudflare Access session needs to be renewed. Open sign-in to continue.',
-  ACCESS_TOKEN_NOT_FORWARDED:'The Worker received no Cloudflare Access credential. Open sign-in. If this repeats, ask your administrator to check Access protection for this hostname and its API.',
+  ACCESS_TOKEN_NOT_FORWARDED:'Your secure sign-in has not reached Time Clock. Select Open sign-in. If you return here without a login prompt, ask your administrator to protect this exact website address and its API with Cloudflare Access.',
   ACCESS_TOKEN_INVALID_OR_EXPIRED:'The Worker could not verify the Cloudflare Access session. Open sign-in. If this repeats, ask your administrator to check the Access issuer and application audience.',
   SIGN_IN_REQUIRED:'Open sign-in to connect to the Cloudflare Access session.',
   ACCESS_POLICY_DENIED:'Access denied this request. Ask your administrator to check the Cloudflare Access policy for the Time Clock API.',
@@ -260,11 +262,27 @@ function showAccountError(error){
   ACCESS_CONFIGURATION_REQUIRED:'The Time Clock Worker needs its Cloudflare Access issuer and application audience configured.',
   ACCESS_VERIFICATION_UNAVAILABLE:'The Worker could not reach the Cloudflare Access signing keys. Retry the connection.'
  }[code]||'Time Clock could not refresh your account. Retry the connection.';
- note(message+' ('+code+')','error');
+ $('account-heading').textContent=signIn?'Sign in to Time Clock':unprovisioned?'Your account needs activation':'Unable to connect';
+ $('account-message').textContent=message;
+ // Only display known diagnostic codes; never echo arbitrary server details.
+ const diagnostic=signIn||unprovisioned||['ACCESS_POLICY_DENIED','ACCESS_CONFIGURATION_REQUIRED','ACCESS_VERIFICATION_UNAVAILABLE'].includes(code)?code:'CONNECTION_FAILED';
+ $('account-code').textContent='Support code: '+diagnostic;
+ $('account-code').hidden=false;
+ note(message+' ('+diagnostic+')','error');
  positionOfflineRequests();
 }
 async function refreshAccount(){
  if(refreshing)return refreshing;
+ $('settings-toggle').hidden=!me;
+ $('account-status').setAttribute('aria-busy','true');
+ $('retry-account').disabled=true;
+ $('sign-in').disabled=true;
+ if(!me){
+  $('account-status').hidden=false;
+  $('account-heading').textContent='Connecting to your account';
+  $('account-message').textContent='Checking your secure sign-in. This may take a moment.';
+  $('account-code').hidden=true;
+ }
  $('app').inert=true;
  refreshing=(async()=>{
   try{
@@ -299,6 +317,8 @@ async function refreshAccount(){
    $('worksite-settings').hidden=!me.canManageWorksites;
    $('notifications-refresh').hidden=false;
    $('app').hidden=false;
+   $('settings-toggle').hidden=false;
+   $('account-status').hidden=true;
    $('sign-in').hidden=true;
    $('connection').textContent='Signed in';
    lastRefreshAt=Date.now();
@@ -306,12 +326,12 @@ async function refreshAccount(){
    if(offlineVault)syncOfflineDrafts().catch(error=>note(error.message,'error'));
    const incomplete=activity.some(result=>result.status==='rejected');
    $('retry-account').hidden=!incomplete;
-   if(incomplete){note('Signed in. Some attendance details could not refresh. Retry the connection.','error');return}
+   if(incomplete){$('account-status').hidden=false;$('account-heading').textContent='Some details could not refresh';$('account-message').textContent='Your account is signed in. Retry to reload missing attendance details.';$('account-code').hidden=true;note('Signed in. Some attendance details could not refresh. Retry the connection.','error');return}
   }catch(e){
    showAccountError(e);
   }
  })();
- try{await refreshing}finally{refreshing=null;$('app').inert=false}
+ try{await refreshing}finally{refreshing=null;$('app').inert=false;$('account-status').setAttribute('aria-busy','false');$('retry-account').disabled=false;$('sign-in').disabled=false}
 }
 function resumeClock(){
  if(document.visibilityState==='hidden')return;

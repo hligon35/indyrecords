@@ -46,6 +46,11 @@ test('foreground refresh clears account data when Access redirects to login',asy
  assert.equal(get('app').hidden,true);
  assert.equal(get('attendance-history').textContent,'');
  assert.equal(get('sign-in').hidden,false);
+ assert.equal(get('account-status').hidden,false);
+ assert.equal(get('settings-toggle').hidden,true);
+ assert.match(get('account-heading').textContent,/Sign in/);
+ assert.match(get('account-code').textContent,/ACCESS_LOGIN_REQUIRED/);
+ assert.equal(get('account-status').getAttribute('aria-busy'),'false');
  assert.equal(get('notifications-toggle').hidden,false);
  get('notifications-toggle').click();
  assert.match(get('notifications-list').textContent,/ACCESS_LOGIN_REQUIRED/);
@@ -64,11 +69,16 @@ test('an Access 401 can be retried and a verified but unprovisioned account gets
  await setImmediate();
  assert.equal(get('sign-in').hidden,true);
  assert.match(get('notice').textContent,/sign-in succeeded/);
+ assert.equal(get('account-status').hidden,false);
+ assert.match(get('account-message').textContent,/activate/);
+ assert.match(get('account-code').textContent,/ACCOUNT_NOT_PROVISIONED/);
  accountResponse=null;
  get('retry-account').click();
  await setImmediate();
  assert.equal(get('connection').textContent,'Signed in');
  assert.equal(get('app').hidden,false);
+ assert.equal(get('account-status').hidden,true);
+ assert.equal(get('settings-toggle').hidden,false);
 });
 
 test('the preview location warning appears only in notifications while bypass is active',async t=>{
@@ -184,4 +194,27 @@ test('Request tabs separate a draft correction from the employee history',async 
  assert.equal(get('request-history-panel').hidden,true);
  assert.equal(get('request-new-panel').hidden,false);
  assert.equal(get('correction-reason').value,'Unsubmitted correction');
+});
+
+
+test('missing Access credentials show readable guidance outside the alerts dropdown',async t=>{
+ const window=openClock(t,url=>url==='/api/me'?Response.json({error:'ACCESS_TOKEN_NOT_FORWARDED'},{status:401}):null);
+ await setImmediate();
+ const get=id=>window.document.getElementById(id);
+ assert.equal(get('notifications-panel').hidden,true);
+ assert.equal(get('account-status').hidden,false);
+ assert.match(get('account-message').textContent,/exact website address/);
+ assert.match(get('account-code').textContent,/ACCESS_TOKEN_NOT_FORWARDED/);
+ assert.equal(get('app').hidden,true);
+ assert.equal(get('sign-in').disabled,false);
+});
+
+test('account errors do not expose arbitrary backend response details',async t=>{
+ const window=openClock(t,url=>url==='/api/me'?Response.json({error:'PRIVATE_INTERNAL_DETAIL'},{status:500}):null);
+ await setImmediate();
+ const get=id=>window.document.getElementById(id);
+ assert.equal(get('account-status').hidden,false);
+ assert.match(get('account-code').textContent,/CONNECTION_FAILED/);
+ assert.doesNotMatch(get('account-status').textContent,/PRIVATE_INTERNAL_DETAIL/);
+ assert.doesNotMatch(get('notice').textContent,/PRIVATE_INTERNAL_DETAIL/);
 });
