@@ -11,17 +11,25 @@ export async function startClock({document=globalThis.document,window=globalThis
  }
  try{
   const response=await bounded((async()=>{
-   const result=await fetch('/api/demo/config',{credentials:'same-origin',cache:'no-store',redirect:'error',signal:controller.signal});
+   const result=await fetch('/api/auth/config',{credentials:'same-origin',cache:'no-store',redirect:'error',signal:controller.signal});
    return {status:result.status,ok:result.ok,config:result.ok?await result.json():null};
   })());
-  if(response.ok&&response.config?.enabled===true){
-   const {openDemo}=await bounded(loadModule('./demo-login.js?v=login-startup-2'));
-   window.irmClockDemo=await openDemo({document,window,fetch,availabilityChecked:true});
-  }else if(response.status===404){
+  if(!response.ok)throw Error('LOGIN_UNAVAILABLE');
+  if(response.config?.mode==='password'){
+   window.irmClockAuthMode='password';
+   const session=await bounded(fetch('/api/me',{credentials:'same-origin',cache:'no-store',redirect:'error',signal:controller.signal}));
+   if(!session.ok){
+    if(session.status!==401)throw Error('LOGIN_UNAVAILABLE');
+    const {openPasswordLogin}=await bounded(loadModule('./password-login.js?v=shared-login-1'));
+    await openPasswordLogin({document,window,fetch});
+   }
+   document.getElementById('sample-login').hidden=true;
+   document.querySelector('header').hidden=false;
+  }else if(response.config?.mode==='access'){
    document.getElementById('sample-login').hidden=true;
    document.getElementById('account-status').hidden=false;
    document.querySelector('header').hidden=false;
-  }else throw Error('PREVIEW_UNAVAILABLE');
+  }else throw Error('LOGIN_UNAVAILABLE');
   await bounded(loadModule('./app.js'));
  }catch{
   document.querySelector('header').hidden=true;

@@ -1,4 +1,3 @@
-const demoMode=Boolean(window.irmClockDemo)||new URLSearchParams(window.location.search).get('demo')==='1';
 const $=id=>document.getElementById(id);let me=null,assignedSite=null,managedSites=[];let busy=false;let testLocationBypass=false;let refreshing=null;let lastRefreshAt=0;
 let refreshAfterPunch=false;
 const signInErrors=new Set(['ACCESS_LOGIN_REQUIRED','ACCESS_TOKEN_NOT_FORWARDED','ACCESS_TOKEN_INVALID_OR_EXPIRED','SIGN_IN_REQUIRED']);
@@ -48,10 +47,6 @@ function setStatusAlert(key,title,message,type='warning'){
  }
 }
 async function api(path,options={}){
- if(demoMode){
-  if(!window.irmClockDemo)throw Error('DEMO_SIGN_IN_REQUIRED');
-  return window.irmClockDemo.request(path,options);
- }
  // Access may redirect an expired API session to a cross-origin login page. Open
  // login as a document navigation so it can set cookies in this browser session.
  const res=await fetch('/api'+path,{...options,cache:'no-store',credentials:'same-origin',redirect:'manual',headers:{'content-type':'application/json','x-requested-with':'XMLHttpRequest',...options.headers}});
@@ -176,11 +171,11 @@ const punchIntents=new Map();
 const punchKey=(employeeId,siteId,type)=>'irm-clock-punch:'+JSON.stringify([employeeId,siteId,type]);
 function rememberPunch(key,id){
  if(id)punchIntents.set(key,id);else punchIntents.delete(key);
- if(!demoMode)try{if(id)sessionStorage.setItem(key,id);else sessionStorage.removeItem(key)}catch{}
+ try{if(id)sessionStorage.setItem(key,id);else sessionStorage.removeItem(key)}catch{}
 }
 function knownPunchRequestId(key){
  let id=punchIntents.get(key);
- if(!demoMode)try{id||=sessionStorage.getItem(key)}catch{}
+ try{id||=sessionStorage.getItem(key)}catch{}
  return id;
 }
 function punchRequestId(key){
@@ -261,7 +256,7 @@ function showAccountError(error){
   ACCESS_LOGIN_REQUIRED:'Your Cloudflare Access session needs to be renewed. Open sign-in to continue.',
   ACCESS_TOKEN_NOT_FORWARDED:'Your secure sign-in has not reached Time Clock. Select Open sign-in. If you return here without a login prompt, ask your administrator to protect this exact website address and its API with Cloudflare Access.',
   ACCESS_TOKEN_INVALID_OR_EXPIRED:'The Worker could not verify the Cloudflare Access session. Open sign-in. If this repeats, ask your administrator to check the Access issuer and application audience.',
-  SIGN_IN_REQUIRED:'Open sign-in to connect to the Cloudflare Access session.',
+  SIGN_IN_REQUIRED:window.irmClockAuthMode==='password'?'Your session has ended. Open sign-in to continue.':'Open sign-in to connect to the Cloudflare Access session.',
   ACCESS_POLICY_DENIED:'Access denied this request. Ask your administrator to check the Cloudflare Access policy for the Time Clock API.',
   ACCOUNT_NOT_PROVISIONED:'Cloudflare Access sign-in succeeded. Ask your administrator to activate the Time Clock employee record for this identity.',
   ACCESS_CONFIGURATION_REQUIRED:'The Time Clock Worker needs its Cloudflare Access issuer and application audience configured.',
@@ -659,7 +654,7 @@ $('settings-toggle').addEventListener('click',()=>showScreen(currentScreen==='se
 $('settings-refresh').addEventListener('click',()=>refreshAccount());
 $('access-sign-out').addEventListener('click',()=>{
  showAccountError(Error('SIGN_IN_REQUIRED'));
- if(demoMode){window.irmClockDemo?.close();window.location.assign('./')}
+ if(window.irmClockAuthMode==='password')api('/auth/logout',{method:'POST'}).then(()=>window.location.assign('./')).catch(()=>note('Could not sign out. Retry.','error'));
  else window.location.assign('/cdn-cgi/access/logout');
 });
 document.querySelectorAll('[data-screen]').forEach(button=>button.addEventListener('click',()=>showScreen(button.dataset.screen)));
@@ -764,7 +759,7 @@ let offlineSync=null;
 let offlineModule;
 let offlineShellRefreshed=false;
 const offlineTools=()=>offlineModule??=import('./offline-vault.js');
-const offlineSupported=!demoMode&&'indexedDB' in window&&'serviceWorker' in navigator&&Boolean(crypto.subtle);
+const offlineSupported='indexedDB' in window&&'serviceWorker' in navigator&&Boolean(crypto.subtle);
 function positionOfflineRequests(){
  if(!offlineSupported)return;
  const details=$('offline-requests'),shell=$('offline-shell');

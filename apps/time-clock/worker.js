@@ -1,3 +1,4 @@
+import {passwordMode,testLoginEnabled,passwordEmployee,passwordAuthRoute} from './password-auth.js';
 import {validateRadius,validateCoordinate,validatePunchType,verifyGeofence} from '../../packages/time-clock/policy.js';
 import {attendanceRoute} from './attendance.js';
 import {runAttendanceJobs} from './attendance-jobs.js';
@@ -22,20 +23,25 @@ export default {async fetch(request,env){
   if(origin!==url.origin)return error('SAME_ORIGIN_REQUIRED',403);
  }
  if(!path.startsWith('/api/'))return env.ASSETS?env.ASSETS.fetch(request):error('ASSETS_NOT_CONFIGURED',503);
- // Public configuration only: no identity, account lookup, session or database access.
- if(path==='/api/demo/config'&&request.method==='GET'){
-  const enabled=env.APP_ENV==='preview'&&env.ADP_MODE==='simulated'&&env.CLOCK_TESTING_ENABLED==='true';
-  if(env.CLOCK_FAKE_DATA_ONLY==='true'&&!enabled)return error('TEST_CONFIGURATION_REQUIRED',503);
-  return enabled?response({enabled:true,fictional:true}):error('NOT_FOUND',404);
+ if(path==='/api/auth/config'&&request.method==='GET'){
+  if(passwordMode(env))return testLoginEnabled(env)?response({mode:'password'}):error('TEST_LOGIN_CONFIGURATION_REQUIRED',503);
+  return response({mode:'access'});
  }
- // Public fake-data testing must never reach employee records or payroll APIs.
- if(env.CLOCK_FAKE_DATA_ONLY==='true')return error('FAKE_DATA_ONLY_PREVIEW',403);
+ if(path==='/api/demo/config')return error('LOGIN_UPDATED_RELOAD_PAGE',410);
+ if(passwordMode(env)&&!testLoginEnabled(env))return error('TEST_LOGIN_CONFIGURATION_REQUIRED',503);
+ if(path.startsWith('/api/auth/')){try{return await passwordAuthRoute(request,env,path)}catch{return error('LOGIN_STORAGE_UNAVAILABLE',503)}}
  if(!env.DB)return error('DATABASE_NOT_CONFIGURED',503);
- const access=await verifyAccess(request,env);
- if(access.error)return error(access.error,access.status);
- const employee=await env.DB.prepare('SELECT * FROM employees WHERE identity_sub=? AND active=1').bind(access.sub).first();
- if(!employee)return error('ACCOUNT_NOT_PROVISIONED',403);
- const canManageWorksites=employee.role==='admin'&&access.sub===env.WORKSITE_OWNER_SUBJECT?.trim();
+ let employee,access;
+ if(passwordMode(env)){
+  employee=await passwordEmployee(request,env);
+  if(!employee)return error('SIGN_IN_REQUIRED',401);
+ }else{
+  access=await verifyAccess(request,env);
+  if(access.error)return error(access.error,access.status);
+  employee=await env.DB.prepare('SELECT * FROM employees WHERE identity_sub=? AND active=1').bind(access.sub).first();
+  if(!employee)return error('ACCOUNT_NOT_PROVISIONED',403);
+ }
+ const canManageWorksites=employee.role==='admin'&&(passwordMode(env)||access.sub===env.WORKSITE_OWNER_SUBJECT?.trim());
  if(path==='/'&&request.method==='GET')return new Response('IRM Time Clock API. Serve the PWA from an Access-protected static origin.',{headers:{'content-type':'text/plain','cache-control':'no-store'}});
  if(path.startsWith('/api/attendance/'))return attendanceRoute(request,env,employee,path);
  if(path==='/api/me'&&request.method==='GET')return response({id:employee.id,name:employee.display_name,role:employee.role,canManageWorksites,mode:env.ADP_MODE==='gateway'?'gateway':'simulated',previewLocationBypass:previewLocationBypass(env)});
@@ -116,4 +122,4 @@ export default {async fetch(request,env){
  return response({created:result.meta?.changes===1});
  }
  return error('NOT_FOUND',404);
- },scheduled(controller,env,context){if(env.CLOCK_FAKE_DATA_ONLY==='true')return;context.waitUntil(runAttendanceJobs(env,controller.scheduledTime));}};
+ },scheduled(controller,env,context){if(passwordMode(env)&&!testLoginEnabled(env))return;context.waitUntil(runAttendanceJobs(env,controller.scheduledTime));}};
